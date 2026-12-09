@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Guía de Palabras v2 - Con Maestra RAE y Corrector</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --primary: #1e6091;
+    --primary-light: #e0f0fa;
+    --accent: #2a9d8f;
+    --accent-light: #e3f5f3;
+    --warn: #e76f51;
+    --warn-light: #fdeae5;
+    --gold: #d97706;
+    --gold-light: #fef3c7;
+    --text: #1f2933;
+    --muted: #52606d;
+    --border: #d9e2ec;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 60px; }
+  header { background: var(--primary); color: #fff; padding: 18px 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  header h1 { margin: 0 0 4px; font-size: 1.45rem; }
+  header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+  .status-bar { background: #14456b; color: #e0f0fa; font-size: 0.82rem; padding: 6px 12px; text-align: center; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 12px 10px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  nav button { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 12px; border-radius: 20px; font-weight: 600; font-size: 0.86rem; cursor: pointer; transition: 0.2s; }
+  nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  main { max-width: 840px; margin: 18px auto; padding: 0 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; margin-right: 4px; }
+  .badge-primaria { background: #d8f3dc; color: #1b4332; }
+  .badge-intermedio { background: #fff3b0; color: #5c4d00; }
+  .badge-adulto { background: #e0aaff; color: #3c096c; }
+  .badge-gramatica { background: var(--primary-light); color: var(--primary); }
+  .badge-rae { background: var(--gold-light); color: var(--gold); }
+  h2 { margin-top: 0; color: var(--primary); font-size: 1.28rem; }
+  h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--text); }
+  .search-box, select { width: 100%; padding: 11px 14px; font-size: 1rem; border: 2px solid var(--primary); border-radius: 10px; margin-bottom: 12px; background: #fff; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .filter-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .box-example { background: var(--accent-light); border-left: 4px solid var(--accent); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+  .box-warn { background: var(--warn-light); border-left: 4px solid var(--warn); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+  .box-rae { background: var(--gold-light); border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+  .word-chip { display: inline-block; background: var(--primary-light); color: var(--primary); font-weight: 600; padding: 2px 8px; border-radius: 6px; margin: 2px; font-size: 0.88rem; }
+  textarea, input[type="text"] { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; margin-top: 6px; }
+  .btn-action { background: var(--primary); color: #fff; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; font-size: 0.95rem; margin-right: 6px; }
+  .btn-secondary { background: var(--accent); color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 8px; font-size: 0.88rem; text-decoration: none; display: inline-block; }
+  .btn-rae { background: var(--gold); color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.84rem; text-decoration: none; display: inline-block; margin-top: 6px; margin-right: 6px; }
+  .quiz-option { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.95rem; }
+  .quiz-option.correct { background: #d8f3dc; border-color: #2d6a4f; font-weight: 700; }
+  .quiz-option.wrong { background: #fdeae5; border-color: #e76f51; }
+  .progress-bar-bg { background: #e2e8f0; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin-top: 6px; }
+  .progress-bar-fill { background: var(--warn); height: 100%; transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mi Guía de Palabras (v2)</h1>
+  <p>Con la RAE como maestra: entendé el porqué de cada palabra, corregí tus textos y entrená todos los días</p>
+</header>
+<div class="status-bar" id="netStatus">Comprobando conexión a internet / datos móviles...</div>
+
+<nav>
+  <button class="active" onclick="showTab('corrector', this)">1. Corrector Diario</button>
+  <button onclick="showTab('simulador', this)">2. Responder Mensajes</button>
+  <button onclick="showTab('diccionario', this)">3. Diccionario RAE</button>
+  <button onclick="showTab('gramatica', this)">4. Bases (Verbos)</button>
+  <button onclick="showTab('escudo', this)">5. Escudo Cordial</button>
+  <button onclick="showTab('juegos', this)">6. Juegos</button>
+</nav>
+
+<main>
+
+  <!-- SECCIÓN 1: CORRECTOR DIARIO Y RADAR DE PUNTOS DÉBILES -->
+  <section id="corrector" class="section active">
+    <div class="card">
+      <h2>Corrector Diario con Fundamentos de la RAE</h2>
+      <p>Escribí o pegá un mensaje tuyo del día (un WhatsApp, una nota de trabajo o una reflexión). La app lo analiza con sus reglas locales y, si tenés datos móviles o Wi-Fi, consulta también el motor gramatical en línea.</p>
+      <label><strong>Tu mensaje diario:</strong></label>
+      <textarea id="dailyText" rows="4" placeholder="Ej: Hola Diego, te aviso que hoy empesaría por hay a revisar la máquina, haber si quedó bien cerrada la puerta."></textarea>
+      <div>
+        <button class="btn-action" onclick="analyzeDailyText()">Analizar con la Maestra RAE</button>
+        <button class="btn-secondary" style="background:#64748b;" onclick="document.getElementById('dailyText').value=''; document.getElementById('dailyResults').innerHTML='';">Limpiar</button>
+      </div>
+    </div>
+
+    <div id="dailyResults"></div>
+
+    <div class="card">
+      <h3>Radar de Mis Puntos Débiles (Historial de Estudio)</h3>
+      <p style="font-size:0.9rem; color:var(--muted);">Cada vez que cometés un error en el corrector diario, la app lo anota acá para que sepas qué regla de la RAE te conviene repasar primero.</p>
+      <div id="weaknessRadar"></div>
+      <button onclick="resetWeaknesses()" style="background:none; border:none; color:var(--warn); cursor:pointer; font-size:0.85rem; padding:0; margin-top:10px; font-weight:600;">Reiniciar contador de puntos débiles</button>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: SIMULADOR DE PREGUNTA Y RESPUESTA (COHERENCIA Y NATURALIDAD) -->
+  <section id="simulador" class="section">
+    <div class="card">
+      <h2>Laboratorio de Respuestas (Coherencia y Naturalidad)</h2>
+      <p>Pegá el mensaje que recibiste y escribí tu respuesta. La app revisa si contestaste lo que te preguntaron, si usaste el tono adecuado y si las palabras encajan con naturalidad.</p>
+      
+      <label><strong>1. ¿A quién le vas a responder? (Tono del mensaje):</strong></label>
+      <select id="toneSelect">
+        <option value="cotidiano">Amigo / Familia / Charla cotidiana (Coloquial y cercano)</option>
+        <option value="trabajo">Trabajo / Profesor / Trámite (Respetuoso, claro y ordenado)</option>
+        <option value="limite">Alguien que me provocó o faltó el respeto (Firme, calmo y cordial)</option>
+      </select>
+
+      <label><strong>2. Mensaje que recibiste (Pregunta o comentario):</strong></label>
+      <textarea id="incomingMsg" rows="2" placeholder="Ej: ¿A qué hora pasás hoy a revisar el sector o preferís dejarlo para mañana?"></textarea>
+
+      <label style="display:block; margin-top:10px;"><strong>3. Tu borrador de respuesta:</strong></label>
+      <textarea id="outgoingMsg" rows="3" placeholder="Ej: Hola, voy a pasar hoy a las 23 hs para verificar que esté todo en orden."></textarea>
+
+      <button class="btn-action" onclick="analyzeDialogue()">Evaluar Coherencia y Naturalidad</button>
+    </div>
+    <div id="dialogueResults"></div>
+  </section>
+
+  <!-- SECCIÓN 3: DICCIONARIO CLARO + CONSULTA DIRECTA A LA RAE -->
+  <section id="diccionario" class="section">
+    <div class="card">
+      <h2>Diccionario Claro + Consulta Directa a la RAE</h2>
+      <p>Buscá una palabra en nuestra guía fácil o usá tus datos móviles para abrir su ficha oficial directamente en el <strong>Diccionario de la lengua española (DLE)</strong> y el <strong>Diccionario panhispánico de dudas (DPD)</strong>.</p>
+      <input type="text" id="searchInput" class="search-box" placeholder="Escribí una palabra para buscar o consultar en la RAE..." oninput="renderWords()">
+      <div id="directRaeBox" style="margin-bottom:12px;"></div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setLevel('todos', this)">Todos los niveles</button>
+        <button class="filter-btn" onclick="setLevel('primaria', this)">Nivel Primaria (Base)</button>
+        <button class="filter-btn" onclick="setLevel('intermedio', this)">Nivel Intermedio</button>
+        <button class="filter-btn" onclick="setLevel('adulto', this)">Nivel Adulto</button>
+      </div>
+    </div>
+    <div id="wordList"></div>
+  </section>
+
+  <!-- SECCIÓN 4: BASES DE GRAMÁTICA -->
+  <section id="gramatica" class="section">
+    <div class="card">
+      <h2>Las piezas del idioma (Nivel Primaria a Adulto)</h2>
+      <p>Para entender las explicaciones de la RAE, primero hay que conocer el nombre de cada herramienta que usamos al hablar.</p>
+    </div>
+    <div id="grammarList"></div>
+  </section>
+
+  <!-- SECCIÓN 5: ESCUDO CORDIAL -->
+  <section id="escudo" class="section">
+    <div class="card">
+      <h2>Escudo Verbal: Responder con altura y educación</h2>
+      <p>Frases pensadas para frenar burlas, chicanas o faltas de respeto sin rebajarse, con cada palabra difícil explicada.</p>
+    </div>
+    <div id="shieldList"></div>
+  </section>
+
+  <!-- SECCIÓN 6: JUEGOS Y PRÁCTICA -->
+  <section id="juegos" class="section">
+    <div class="card">
+      <h2>Entrenamiento Diario con la RAE</h2>
+      <p>Elegí la opción correcta. Cada respuesta te explica el fundamento académico en palabras simples.</p>
+      <div id="quizContainer"></div>
+      <button class="btn-action" onclick="nextQuestion()">Siguiente pregunta</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ESTADO DE CONEXIÓN (DATOS MÓVILES / WI-FI)
+function updateNetStatus() {
+  const bar = document.getElementById('netStatus');
+  if (navigator.onLine) {
+    bar.textContent = "Conectado a internet: Motor RAE en línea y consultas al diccionario activas.";
+    bar.style.background = "#1b4332";
+  } else {
+    bar.textContent = "Sin conexión: Funcionando en modo sin internet con la guía integrada.";
+    bar.style.background = "#5c4d00";
+  }
+}
+window.addEventListener('online', updateNetStatus);
+window.addEventListener('offline', updateNetStatus);
+updateNetStatus();
+
+// REGLAS MAESTRAS CON FUNDAMENTOS DE LA RAE
+const raeRules = [
+  {
+    id: "ahi_hay_ay",
+    category: "Confusión de sonido (Ahí / Hay / Ay)",
+    regex: /(por hay|de hay|hasta hay|desde hay|hay en|hay arriba|hay abajo|hay adentro)/gi,
+    wrongExample: "por hay / de hay",
+    fix: "por ahí / de ahí",
+    fundamento: "Según el Diccionario panhispánico de dudas (DPD) de la RAE, 'ahí' (con hache intercalada y tilde en la i) es un adverbio que indica lugar o punto. En cambio, 'hay' viene del verbo 'haber' (indica que algo existe) y 'ay' es una expresión de dolor o sorpresa."
+  },
+  {
+    id: "a_ver_haber",
+    category: "Confusión de sonido (A ver / Haber)",
+    regex: /(haber si|haber que|haber qué|haber como|haber cómo|haber quién|haber cuando|haber cuándo|vamos haber)/gi,
+    wrongExample: "haber si / haber qué",
+    fix: "a ver si / a ver qué",
+    fundamento: "La RAE explica que 'a ver' se escribe separado y sin hache porque se forma con la preposición 'a' + el verbo 'ver' (mirar o comprobar algo). 'Haber' (junto y con hache) es un verbo que significa existir o tener que hacer algo (ej: 'tiene que haber una solución')."
+  },
+  {
+    id: "valla_vaya",
+    category: "Confusión de sonido (Valla / Vaya)",
+    regex: /(que valla|no valla|cuando valla|valla a saber|valla bien|valla mal|ojala valla|ojalá valla)/gi,
+    wrongExample: "que valla / valla bien",
+    fix: "que vaya / vaya bien",
+    fundamento: "Según el Diccionario de la lengua española (DLE), 'vaya' (con Y) es una forma del verbo 'ir' ('espero que te vaya bien'). 'Valla' (con LL) es un sustantivo que nombra un cerco, cartel o barrera física ('saltó la valla')."
+  },
+  {
+    id: "hecho_echo",
+    category: "Confusión de sonido (Hecho / Echo)",
+    regex: /(ha echo|he echo|había echo|está echo|esta echo|un echo|de echo)/gi,
+    wrongExample: "ha echo / de echo",
+    fix: "ha hecho / de hecho",
+    fundamento: "La RAE distingue dos verbos distintos: 'hecho' (con H) viene del verbo 'hacer' ('el trabajo está hecho', 'de hecho'). 'Echo' (sin H) viene del verbo 'echar', que significa tirar, arrojar o despedir ('echo la basura')."
+  },
+  {
+    id: "z_antes_e_i",
+    category: "Ortografía RAE (Uso de Z y C antes de E / I)",
+    regex: /(empesar|empesaría|empesamos|empesé|empese|hise|hisé|hiso|felises|veses|luzes|lapises|cruzes)/gi,
+    wrongExample: "empesar / hisé / veses",
+    fix: "empezar / hice / veces",
+    fundamento: "Regla fundamental de la Ortografía de la RAE: en español, el sonido suave de la Z nunca se escribe con Z delante de las vocales E o I; siempre cambia a C (por eso 'empezar' pasa a 'empecé', 'hacer' pasa a 'hice', y el plural de 'vez' es 'veces')."
+  },
+  {
+    id: "iba_iva",
+    category: "Ortografía RAE (Iba con B vs. IVA con V)",
+    regex: /(yo iva|él iva|el iva a|ella iva|nosotros ivamos|íbamos|ivan a)/gi,
+    wrongExample: "yo iva / ivan a",
+    fix: "yo iba / iban a",
+    fundamento: "La Ortografía de la RAE establece que todas las formas del pasado (pretérito imperfecto) del verbo 'ir' se escriben siempre con B: iba, ibas, iba, íbamos, iban. 'IVA' con V y mayúsculas es la sigla del Impuesto al Valor Agregado."
+  },
+  {
+    id: "porque_preguntas",
+    category: "Uso de Por qué / Porque",
+    regex: /¿\s*porque/gi,
+    wrongExample: "¿Porque...?",
+    fix: "¿Por qué...?",
+    fundamento: "Según el DPD de la RAE, para hacer preguntas (directas o indirectas) se escribe separado y con tilde: '¿Por qué?'. Cuando respondemos explicando una causa, se escribe junto y sin tilde: 'Porque estoy estudiando'."
+  },
+  {
+    id: "haiga",
+    category: "Verbo Haber (Haya vs. Haiga)",
+    regex: /haiga/gi,
+    wrongExample: "haiga",
+    fix: "haya",
+    fundamento: "La RAE señala en el DPD que 'haiga' es un vulgarismo desaconsejado en el habla culta y estándar. La forma correcta del verbo 'haber' es 'haya' ('espero que haya lugar')."
+  }
+];
+
+function recordWeakness(category) {
+  const stats = JSON.parse(localStorage.getItem('raeWeaknessStats') || "{}");
+  stats[category] = (stats[category] || 0) + 1;
+  localStorage.setItem('raeWeaknessStats', JSON.stringify(stats));
+  renderWeaknessRadar();
+}
+
+function resetWeaknesses() {
+  localStorage.removeItem('raeWeaknessStats');
+  renderWeaknessRadar();
+}
+
+function renderWeaknessRadar() {
+  const container = document.getElementById('weaknessRadar');
+  const stats = JSON.parse(localStorage.getItem('raeWeaknessStats') || "{}");
+  const entries = Object.entries(stats).sort((a, b) => b[1] - a[1]);
+
+  if (entries.length === 0) {
+    container.innerHTML = `<p style="color:var(--muted); margin:0;">Aún no hay errores registrados. Escribí tu primer mensaje arriba para empezar a medir tus avances.</p>`;
+    return;
+  }
+
+  const maxVal = entries[0][1];
+  container.innerHTML = entries.map(([cat, count]) => {
+    const pct = Math.min(100, Math.round((count / maxVal) * 100));
+    return `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:600;">
+          <span>${cat}</span>
+          <span style="color:var(--warn);">${count} ${count === 1 ? 'vez detectado' : 'veces detectado'}</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ANALIZADOR DE TEXTO DIARIO (LOCAL RAE + API EN LÍNEA CON DATOS MÓVILES)
+async function analyzeDailyText() {
+  const text = document.getElementById('dailyText').value.trim();
+  const resDiv = document.getElementById('dailyResults');
+  if (!text) {
+    resDiv.innerHTML = `<div class="card"><p>Escribí primero un mensaje arriba para que lo revisemos.</p></div>`;
+    return;
+  }
+
+  let html = `<div class="card"><h3>Diagnóstico de la Maestra RAE</h3>`;
+  let localFound = 0;
+
+  // 1. Revisión con reglas maestras RAE locales
+  raeRules.forEach(rule => {
+    const matches = text.match(rule.regex);
+    if (matches) {
+      localFound++;
+      recordWeakness(rule.category);
+      html += `
+        <div class="box-warn">
+          <span class="badge badge-rae">Fundamento RAE</span>
+          <strong>Detectado:</strong> "${matches[0]}" → <strong>Sugerencia:</strong> "${rule.fix}"
+          <p style="margin:6px 0 0; font-size:0.93rem;">${rule.fundamento}</p>
+        </div>
+      `;
+    }
+  });
+
+  // 2. Detector de repeticiones / muletillas
+  const words = text.toLowerCase().replace(/[.,;:¿?¡!()"]/g, '').split(/\s+/);
+  const stopWords = new Set(['el','la','los','las','un','una','de','del','que','y','a','en','por','para','con','se','su','es','al','lo','me','te','mi','no','si','más','pero','como']);
+  const counts = {};
+  words.forEach(w => {
+    if (w.length > 3 && !stopWords.has(w)) {
+      counts[w] = (counts[w] || 0) + 1;
+    }
+  });
+  const repeated = Object.entries(counts).filter(([w, c]) => c >= 3);
+  if (repeated.length > 0) {
+    localFound++;
+    recordWeakness("Repetición de palabras (Vocabulario)");
+    repeated.forEach(([w, c]) => {
+      html += `
+        <div class="box-rae">
+          <strong>Ojo con la repetición:</strong> Usaste la palabra <strong>"${w}"</strong> ${c} veces en este mensaje. Según los manuales de estilo de la RAE, repetir mucho una misma palabra empobrece el texto. Probá reemplazar alguna por un sinónimo.
+          <br><a class="btn-rae" href="https://dle.rae.es/${encodeURIComponent(w)}" target="_blank">Buscar sinónimos de "${w}" en la RAE</a>
+        </div>
+      `;
+    });
+  }
+
+  // 3. Revisión de mayúscula inicial y punto final
+  if (text[0] !== text[0].toUpperCase()) {
+    localFound++;
+    recordWeakness("Puntuación y Mayúsculas");
+    html += `
+      <div class="box-warn">
+        <strong>Mayúscula inicial:</strong> La Ortografía de la RAE indica que todo escrito debe comenzar con letra mayúscula.
+      </div>
+    `;
+  }
+
+  // 4. Si hay datos móviles / internet, consultar LanguageTool API
+  if (navigator.onLine) {
+    html += `<div id="onlineApiStatus" style="font-size:0.9rem; color:var(--primary); margin-top:10px;">Consultando corrector gramatical en línea con tus datos...</div>`;
+    resDiv.innerHTML = html + `</div>`;
+
+    try {
+      const formData = new URLSearchParams();
+      formData.append('text', text);
+      formData.append('language', 'es');
+
+      const response = await fetch('https://api.languagetool.org/v2/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData
+      });
+      const data = await response.json();
+      const apiBox = document.getElementById('onlineApiStatus');
+
+      if (data.matches && data.matches.length > 0) {
+        let apiHtml = `<h4 style="margin:12px 0 6px; color:var(--primary);">Revisión adicional en línea (Ortografía y Tildes):</h4>`;
+        data.matches.forEach(m => {
+          const badWord = text.substr(m.offset, m.length);
+          const reps = m.replacements.slice(0, 3).map(r => r.value).join(", ");
+          if (m.rule.issueType === "misspelling" || m.rule.category.id === "TYPOS") {
+            recordWeakness("Ortografía y Tildes generales");
+          }
+          apiHtml += `
+            <div class="box-example">
+              <strong>Observación en "${badWord}":</strong> ${m.message}
+              ${reps ? `<br><strong>Opciones correctas:</strong> ${reps}` : ''}
+              <br><a class="btn-rae" href="https://dle.rae.es/${encodeURIComponent(reps.split(',')[0] || badWord)}" target="_blank">Consultar en Diccionario RAE</a>
+            </div>
+          `;
+        });
+        apiBox.innerHTML = apiHtml;
+      } else {
+        apiBox.innerHTML = localFound === 0
+          ? `<div class="box-example"><strong>¡Excelente trabajo!</strong> Ni las reglas locales de la RAE ni el corrector en línea encontraron errores en tu mensaje.</div>`
+          : `<p style="color:var(--accent); font-weight:600;">La revisión en línea no detectó otros errores adicionales.</p>`;
+      }
+    } catch (e) {
+      document.getElementById('onlineApiStatus').innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">No se pudo conectar al servidor externo en este momento, pero ya tenés el diagnóstico completo con las reglas de la RAE arriba.</p>`;
+    }
+  } else {
+    if (localFound === 0) {
+      html += `<div class="box-example"><strong>¡Muy bien!</strong> No se detectaron errores en las reglas básicas de la RAE. (Conectate a datos móviles si querés también el chequeo de tildes en línea).</div>`;
+    }
+    resDiv.innerHTML = html + `</div>`;
+  }
+}
+
+// ANALIZADOR DE COHERENCIA Y NATURALIDAD (PREGUNTA + RESPUESTA)
+function analyzeDialogue() {
+  const tone = document.getElementById('toneSelect').value;
+  const inc = document.getElementById('incomingMsg').value.trim();
+  const out = document.getElementById('outgoingMsg').value.trim();
+  const resDiv = document.getElementById('dialogueResults');
+
+  if (!inc || !out) {
+    resDiv.innerHTML = `<div class="card"><p>Completá tanto el mensaje que recibiste como tu respuesta para poder analizarlos juntos.</p></div>`;
+    return;
+  }
+
+  let feedback = [];
+  let score = 100;
+
+  // 1. Chequeo de coherencia con preguntas clave
+  const incLow = inc.toLowerCase();
+  const outLow = out.toLowerCase();
+
+  if ((incLow.includes("qué hora") || incLow.includes("que hora") || incLow.includes("cuándo") || incLow.includes("cuando")) &&
+      !(/\d|hoy|mañana|tarde|noche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|ahora|luego|rato/.test(outLow))) {
+    score -= 25;
+    feedback.push({
+      type: "warn",
+      title: "Falta de precisión temporal (Coherencia)",
+      text: "En el mensaje recibido te preguntan por un horario o momento ('cuándo' o 'a qué hora'), pero en tu respuesta no mencionás ningún día, hora ni momento claro."
+    });
+  }
+
+  if ((incLow.includes("dónde") || incLow.includes("donde") || incLow.includes("lugar")) &&
+      !(/acá|allá|ahí|en |el |la |sector|casa|escuela|oficina|puerta|vivero|taller/.test(outLow))) {
+    score -= 25;
+    feedback.push({
+      type: "warn",
+      title: "Falta indicar el lugar (Coherencia)",
+      text: "Te preguntaron por un lugar ('dónde'), pero tu respuesta no aclara ubicación."
+    });
+  }
+
+  // 2. Chequeo de palabras compartidas / tema en común
+  const incWords = incLow.replace(/[¿?¡!.,]/g, '').split(/\s+/).filter(w => w.length > 4);
+  const shared = incWords.filter(w => outLow.includes(w.slice(0, 4)));
+  if (incWords.length > 2 && shared.length === 0 && out.split(/\s+/).length < 5) {
+    score -= 20;
+    feedback.push({
+      type: "rae",
+      title: "Respuesta muy corta o desconectada",
+      text: "Tu respuesta es muy breve y no retoma ninguna palabra clave del mensaje original. Para sonar más natural y claro, conviene confirmar de qué estás hablando (ej: 'Sí, sobre el tema de...')."
+    });
+  }
+
+  // 3. Chequeo de tono y naturalidad
+  const slangWords = ["che", "boludo", "re ", "mal ahí", "ni ahí", "chabón", "loco", "flaco", "onda"];
+  const hasSlang = slangWords.some(s => outLow.includes(s));
+
+  if (tone === "trabajo" && hasSlang) {
+    score -= 25;
+    feedback.push({
+      type: "warn",
+      title: "Tono demasiado informal para el trabajo o estudio",
+      text: "Elegiste un contexto laboral o formal, pero usaste expresiones muy coloquiales de calle. La RAE recomienda adaptar el registro según el interlocutor: reemplazá modismos por palabras neutras y claras."
+    });
+  }
+
+  if (tone === "limite" && (/idiota|estúpido|callate|forro|imbécil|basura|mierda/.test(outLow))) {
+    score -= 40;
+    feedback.push({
+      type: "warn",
+      title: "Perdiste la cordialidad",
+      text: "Si respondés con insultos, bajás al nivel de quien te agredió. Recordá la regla del Escudo Cordial: firmeza, calma y educación desarman al otro."
+    });
+  }
+
+  // 4. Revisión rápida de reglas RAE en la respuesta
+  raeRules.forEach(rule => {
+    if (rule.regex.test(out)) {
+      score -= 15;
+      recordWeakness(rule.category);
+      feedback.push({
+        type: "warn",
+        title: `Error de escritura en tu respuesta: ${rule.category}`,
+        text: `${rule.fundamento}`
+      });
+    }
+  });
+
+  if (feedback.length === 0) {
+    feedback.push({
+      type: "example",
+      title: "¡Excelente coherencia y naturalidad!",
+      text: "Tu respuesta contesta directamente lo que se planteó, usa palabras naturales y respeta el tono adecuado para la situación."
+    });
+  }
+
+  resDiv.innerHTML = `
+    <div class="card">
+      <h3>Análisis de tu Respuesta (Puntaje de claridad: ${Math.max(0, score)}/100)</h3>
+      ${feedback.map(f => `
+        <div class="box-${f.type}">
+          <strong>${f.title}:</strong> ${f.text}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// DICCIONARIO CLARO + ENLACES DIRECTOS A LA RAE
+const wordsData = [
+  {
+    word: "Ahí / Hay / Ay",
+    raeQuery: "ahí",
+    level: "primaria",
+    type: "Homófonas (suenan igual)",
+    meaning: "'Ahí' señala un lugar; 'Hay' indica que algo existe; 'Ay' expresa dolor o sorpresa.",
+    example: "Ahí en el estante hay dos cajas. ¡Ay, me golpeé el dedo!",
+    warning: "Nunca escribas 'por hay' para decir 'por ahí'.",
+    glosario: "Homófonas: palabras que se pronuncian igual pero se escriben distinto."
+  },
+  {
+    word: "A ver / Haber",
+    raeQuery: "ver",
+    level: "primaria",
+    type: "Preposición + Verbo / Verbo",
+    meaning: "'A ver' se usa para pedir mirar algo o mostrar interés. 'Haber' es el verbo que significa existir o tener que hacer algo.",
+    example: "Vamos a ver si quedó cerrado. Tiene que haber una llave de repuesto.",
+    warning: "Escribir 'haber si viene' es uno de los errores más frecuentes al aprender de oído.",
+    glosario: "Preposición: palabra corta que une ideas (a, de, en, con, por, para)."
+  },
+  {
+    word: "Prejuicio vs. Perjuicio",
+    raeQuery: "perjuicio",
+    level: "intermedio",
+    type: "Sustantivos",
+    meaning: "'Prejuicio' es juzgar a alguien antes de conocerlo. 'Perjuicio' es un daño, pérdida o problema causado a alguien.",
+    example: "No tengas prejuicios con los compañeros nuevos. La tormenta causó un gran perjuicio.",
+    warning: "Recordá: PRE-juicio es juzgar PREviamente; PER-juicio es perder o sufrir un daño.",
+    glosario: "Sustantivo: palabra que nombra personas, cosas, lugares o ideas."
+  },
+  {
+    word: "Infligir vs. Infringir",
+    raeQuery: "infringir",
+    level: "adulto",
+    type: "Verbos",
+    meaning: "'Infligir' es causar un daño o castigo. 'Infringir' es romper o no cumplir una ley o regla.",
+    example: "River le infligió una derrota histórica en la final. Cruzar en rojo es infringir la ley.",
+    warning: "InFLigir lleva L de Lastimar; inFRingir lleva R de Romper una norma.",
+    glosario: "Verbo: palabra que indica una acción o estado."
+  },
+  {
+    word: "Coloquial",
+    raeQuery: "coloquial",
+    level: "primaria",
+    type: "Adjetivo",
+    meaning: "Forma natural, relajada y cotidiana de hablar con amigos o familia.",
+    example: "En una charla coloquial decimos 'che, ¿todo bien?'; en una nota formal decimos 'estimado, buenos días'.",
+    warning: "En la RAE aparece como 'coloq.' para indicar uso informal.",
+    glosario: "Adjetivo: palabra que dice cómo es algo o alguien."
+  },
+  {
+    word: "Asertivo",
+    raeQuery: "asertivo",
+    level: "intermedio",
+    type: "Adjetivo",
+    meaning: "Decir lo que pensás con claridad y firmeza, defendiendo tus derechos pero sin insultar ni agredir.",
+    example: "Ser asertivo es decir 'no estoy de acuerdo con ese trato' con voz tranquila y respetuosa.",
+    warning: "Se escribe siempre con S ('asertivo'), nunca con C.",
+    glosario: "Aserto: afirmación clara y segura."
+  },
+  {
+    word: "Perspicaz",
+    raeQuery: "perspicaz",
+    level: "adulto",
+    type: "Adjetivo",
+    meaning: "Persona muy observadora, despierta e inteligente que se da cuenta rápido de las cosas.",
+    example: "Fuiste muy perspicaz al notar enseguida que la puerta estaba sin llave.",
+    warning: "Es una palabra excelente para elogiar la inteligencia práctica de alguien.",
+    glosario: "Agudeza: rapidez y claridad mental para entender."
+  },
+  {
+    word: "Coherencia",
+    raeQuery: "coherencia",
+    level: "intermedio",
+    type: "Sustantivo",
+    meaning: "Conexión lógica entre lo que se pregunta y lo que se responde, o entre lo que se piensa y lo que se hace.",
+    example: "Tu respuesta tuvo mucha coherencia porque contestaste exactamente lo que te pidieron.",
+    warning: "Se escribe con H intercalada ('co-he-ren-cia').",
+    glosario: "Lógica: sentido común y orden en las ideas."
+  }
+];
+
+let currentLevel = "todos";
+
+function setLevel(lvl, btn) {
+  currentLevel = lvl;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWords();
+}
+
+function renderWords() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  const container = document.getElementById('wordList');
+  const directBox = document.getElementById('directRaeBox');
+  container.innerHTML = "";
+
+  if (query.length > 0) {
+    directBox.innerHTML = `
+      <div class="box-rae">
+        <strong>Consultar "${query}" directamente en la web oficial de la RAE (usa datos móviles):</strong><br>
+        <a class="btn-rae" href="https://dle.rae.es/${encodeURIComponent(query)}" target="_blank">Abrir en Diccionario (DLE)</a>
+        <a class="btn-rae" style="background:var(--primary);" href="https://www.rae.es/dpd/${encodeURIComponent(query)}" target="_blank">Ver dudas en el DPD</a>
+      </div>
+    `;
+  } else {
+    directBox.innerHTML = "";
+  }
+
+  const filtered = wordsData.filter(item => {
+    const matchLevel = currentLevel === "todos" || item.level === currentLevel;
+    const matchText = item.word.toLowerCase().includes(query) || item.meaning.toLowerCase().includes(query);
+    return matchLevel && matchText;
+  });
+
+  filtered.forEach(item => {
+    const badgeClass = item.level === "primaria" ? "badge-primaria" : (item.level === "intermedio" ? "badge-intermedio" : "badge-adulto");
+    const levelLabel = item.level === "primaria" ? "Nivel Primaria" : (item.level === "intermedio" ? "Nivel Intermedio" : "Nivel Adulto");
+    container.innerHTML += `
+      <div class="card">
+        <span class="badge ${badgeClass}">${levelLabel}</span>
+        <span class="badge badge-gramatica">${item.type}</span>
+        <h3>${item.word}</h3>
+        <p><strong>¿Qué significa?</strong> ${item.meaning}</p>
+        <div class="box-example"><strong>Ejemplo cotidiano:</strong> ${item.example}</div>
+        <div class="box-warn"><strong>Regla de la Maestra RAE:</strong> ${item.warning}</div>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;"><strong>Glosario fácil:</strong> ${item.glosario}</p>
+        <a class="btn-rae" href="https://dle.rae.es/${encodeURIComponent(item.raeQuery)}" target="_blank">Ver ficha oficial en RAE</a>
+      </div>
+    `;
+  });
+}
+
+// BASES DE GRAMÁTICA
+const grammarData = [
+  {
+    title: "¿Qué es un Verbo?",
+    simple: "Es el motor de la oración: indica una ACCIÓN (estudiar, revisar, cerrar, correr) o un ESTADO (ser, estar). Si podés ponerle 'yo, él, nosotros' adelante (yo estudio, él revisa), es un verbo.",
+    example: "En 'Guardé la máquina adentro', el verbo es GUARDÉ."
+  },
+  {
+    title: "¿Qué es un Sustantivo?",
+    simple: "Es el NOMBRE de todo lo que existe: personas (Diego, compañero), cosas (llave, puerta, cuaderno), lugares (vivero, escuela) y sentimientos o ideas (respeto, calma, coherencia).",
+    example: "En 'Cerré la puerta con llave', los sustantivos son PUERTA y LLAVE."
+  },
+  {
+    title: "¿Qué es un Adjetivo?",
+    simple: "Es la palabra que acompaña al sustantivo para decir CÓMO ES o cómo está (amable, atento, cerrado, perspicaz, cordial).",
+    example: "En 'Un mensaje claro y respetuoso', CLARO y RESPETUOSO son adjetivos."
+  },
+  {
+    title: "¿Qué es una Preposición?",
+    simple: "Son palabras cortitas que funcionan como puentes para unir ideas: a, ante, bajo, con, contra, de, desde, en, entre, hacia, hasta, para, por, según, sin, sobre, tras.",
+    example: "Dejé la llave EN su lugar PARA mantener el orden."
+  }
+];
+
+function renderGrammar() {
+  const container = document.getElementById('grammarList');
+  grammarData.forEach(g => {
+    container.innerHTML += `
+      <div class="card">
+        <h3>${g.title}</h3>
+        <p>${g.simple}</p>
+        <div class="box-example"><strong>Ejemplo:</strong> ${g.example}</div>
+      </div>
+    `;
+  });
+}
+
+// ESCUDO CORDIAL
+const shieldData = [
+  {
+    situation: "Cuando alguien se burla porque te equivocaste al escribir o decir una palabra",
+    offense: "“Jaja, mirá cómo escribió eso, no sabe ni hablar.”",
+    response: "“Tenés razón, me equivoqué. Estoy estudiando para usar mejor cada palabra; gracias por avisarme.”",
+    why: "Al reconocer el error con calma y agradecer, desarmás la burla por completo. Demostrás seguridad y ganas de superarte.",
+    breakdown: [
+      { w: "Equivoqué (verbo)", d: "Cometer un error sin intención." },
+      { w: "Superarte (verbo)", d: "Mejorar uno mismo día a día." }
+    ]
+  },
+  {
+    situation: "Cuando alguien te habla con soberbia o te apura",
+    offense: "“¿Todavía no lo entendiste? Es re fácil, sos lento.”",
+    response: "“Cada persona tiene su ritmo. Yo prefiero tomarme el tiempo necesario para comprenderlo bien desde la base.”",
+    why: "Convertís una crítica en una virtud: estudiar con concentración y profundidad.",
+    breakdown: [
+      { w: "Ritmo (sustantivo)", d: "Velocidad propia de cada persona al aprender." },
+      { w: "Comprenderlo (verbo)", d: "Entender algo a fondo y no solo por arriba." }
+    ]
+  },
+  {
+    situation: "Cuando alguien hace un comentario ofensivo disfrazado de broma",
+    offense: "“Era un chiste nomás, no te pongas sensible.”",
+    response: "“Entiendo que quisiste hacer una broma, pero ese comentario me resulta despectivo. Prefiero que hablemos con respeto.”",
+    why: "Ponés un límite claro y educado sin gritar ni insultar.",
+    breakdown: [
+      { w: "Despectivo (adjetivo)", d: "Que muestra desprecio o intenta hacer sentir menos al otro." },
+      { w: "Respeto (sustantivo)", d: "Consideración y buen trato hacia los demás." }
+    ]
+  }
+];
+
+function renderShield() {
+  const container = document.getElementById('shieldList');
+  shieldData.forEach(s => {
+    let wordsHtml = s.breakdown.map(b => `<li><span class="word-chip">${b.w}</span>: ${b.d}</li>`).join("");
+    container.innerHTML += `
+      <div class="card">
+        <span class="badge badge-gramatica">Situación</span>
+        <h3>${s.situation}</h3>
+        <div class="box-warn"><strong>Si te dicen:</strong> ${s.offense}</div>
+        <div class="box-example"><strong>Podés responder con calma:</strong> ${s.response}</div>
+        <p><strong>¿Por qué funciona?</strong> ${s.why}</p>
+        <ul style="margin-top:4px; padding-left:20px;">${wordsHtml}</ul>
+      </div>
+    `;
+  });
+}
+
+// JUEGOS Y PRÁCTICA CON FUNDAMENTOS RAE
+const quizData = [
+  {
+    q: "1. Según la Ortografía de la RAE, ¿cómo se escribe el pasado del verbo 'empezar' en primera persona?",
+    options: [
+      "Yo empesé a estudiar hoy.",
+      "Yo empecé a estudiar hoy.",
+      "Yo empezé a estudiar hoy."
+    ],
+    correct: 1,
+    explanation: "¡Exacto! La regla de la RAE indica que el sonido de la Z cambia siempre a C delante de las vocales E o I (empezar → empecé; hacer → hice)."
+  },
+  {
+    q: "2. Si querés comprobar si algo está bien cerrado, ¿qué forma es correcta según el DPD de la RAE?",
+    options: [
+      "Voy haber si quedó cerrado.",
+      "Voy a ver si quedó cerrado."
+    ],
+    correct: 1,
+    explanation: "¡Muy bien! 'A ver' (preposición 'a' + verbo 'ver') significa mirar o comprobar. 'Haber' es el verbo de existir."
+  },
+  {
+    q: "3. En la oración 'El trabajador atento revisó el sector', ¿qué palabra es el ADJETIVO?",
+    options: [
+      "Trabajador",
+      "Atento",
+      "Revisó"
+    ],
+    correct: 1,
+    explanation: "¡Correcto! 'Atento' describe cómo es el trabajador, por eso es un adjetivo. 'Trabajador' es sustantivo y 'revisó' es el verbo (la acción)."
+  },
+  {
+    q: "4. Cuando respondés una pregunta explicando el motivo, ¿cómo se escribe?",
+    options: [
+      "Estudio por que quiero mejorar.",
+      "Estudio porqué quiero mejorar.",
+      "Estudio porque quiero mejorar."
+    ],
+    correct: 2,
+    explanation: "¡Excelente! Según la RAE, 'porque' (junto y sin tilde) sirve para responder y explicar una causa. '¿Por qué?' (separado y con tilde) se usa para preguntar."
+  }
+];
+
+let currentQuiz = 0;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  const q = quizData[currentQuiz];
+  let optsHtml = q.options.map((opt, idx) => `<button class="quiz-option" onclick="checkAnswer(${idx}, this)">${opt}</button>`).join("");
+  container.innerHTML = `
+    <h3>${q.q}</h3>
+    <div>${optsHtml}</div>
+    <div id="quizFeedback" style="margin-top:12px;"></div>
+  `;
+}
+
+function checkAnswer(idx, btn) {
+  const q = quizData[currentQuiz];
+  const buttons = document.querySelectorAll('.quiz-option');
+  buttons.forEach(b => b.disabled = true);
+  const feedback = document.getElementById('quizFeedback');
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    feedback.innerHTML = `<div class="box-example">${q.explanation}</div>`;
+  } else {
+    btn.classList.add('wrong');
+    buttons[q.correct].classList.add('correct');
+    feedback.innerHTML = `<div class="box-warn">¡Buen intento! Mirá la opción verde y leé la regla de la RAE: ${q.explanation}</div>`;
+  }
+}
+
+function nextQuestion() {
+  currentQuiz = (currentQuiz + 1) % quizData.length;
+  renderQuiz();
+}
+
+function showTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+renderWeaknessRadar();
+renderWords();
+renderGrammar();
+renderShield();
+renderQuiz();
+</script>
+</body>
+</html>
